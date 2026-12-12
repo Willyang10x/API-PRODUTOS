@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 const BASE_URL = 'https://dummyjson.com';
+// URL de produtos 
+const URL_PRODUTOS = `${BASE_URL}/products?utm_source=chatgpt.com`;
 const LIMIT_PADRAO = 10;
 const LIMIT_MAXIMO = 100;
 const CAMPOS_ORDENACAO = { titulo: 'titulo', preco: 'preco' };
@@ -19,7 +21,9 @@ class ApiError extends Error {
 async function buscarDados(caminho) {
   let response;
   try {
-    response = await fetch(`${BASE_URL}${caminho}`);
+    // aceita caminho relativo (/products/1) ou URL completa
+    const url = caminho.startsWith('http') ? caminho : `${BASE_URL}${caminho}`;
+    response = await fetch(url);
   } catch (err) {
     throw new ApiError(502, 'Não foi possível conectar à API externa.');
   }
@@ -63,6 +67,7 @@ function textoNaoVazio(valor, nomeParametro) {
   return valor.trim();
 }
 
+
 async function listarProdutos(query, nomeObrigatorio = false) {
   const { page, limit, categoria, nome, ordenar, ordem } = query;
 
@@ -105,7 +110,7 @@ async function listarProdutos(query, nomeObrigatorio = false) {
     const dados = await buscarDados(`/products/category/${encodeURIComponent(cat)}?limit=0`);
     produtos = dados.products;
   } else {
-    const dados = await buscarDados('/products?limit=0');
+    const dados = await buscarDados(`${URL_PRODUTOS}&limit=0`);
     produtos = dados.products;
   }
 
